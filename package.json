@@ -8,7 +8,8 @@
     "bootstrap-icons": ">=1.4.0"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\""
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "repository": {
     "type": "git",
@@ -34,5 +35,9 @@
   "bugs": {
     "url": "https://github.com/cadamsmith/bootstrap-toaster/issues"
   },
-  "homepage": "https://github.com/cadamsmith/bootstrap-toaster#readme"
+  "homepage": "https://github.com/cadamsmith/bootstrap-toaster#readme",
+  "devDependencies": {
+    "happy-dom": "^21.0.4",
+    "vitest": "^5.1.2"
+  }
 }
