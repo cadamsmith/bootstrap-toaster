@@ -15,10 +15,6 @@ Documentation is available in the original [Bootstrap Toaster Wiki](https://gith
 ## Credits
 Developed by Peyton Gasink
 
-Bachelor of Software Engineering, Auburn University
-
-If you'd like to support the original author, you can [buy Peyton a coffee](https://www.buymeacoffee.com/peytongasink).
-
 Currently maintained by [cadamsmith](https://github.com/cadamsmith).
 
 ## License
