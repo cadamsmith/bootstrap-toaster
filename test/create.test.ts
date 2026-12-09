@@ -116,3 +116,49 @@ describe("queue", () => {
         expect(renderedToasts()).toHaveLength(0);
     });
 });
+
+describe("classes", () => {
+    const classesOf = () => Array.from(only().classList).filter((c) => c !== "toast");
+
+    it.each([
+        ["an array of single names", ["bg-primary", "text-white"]],
+        ["a plain string, from JavaScript", "bg-primary text-white" as unknown as string[]],
+        ["array entries that hold several names", ["bg-primary text-white"]],
+        ["extra and mixed whitespace", ["  bg-primary\ttext-white ", ""]],
+    ])("accepts %s", (_case, classes) => {
+        t.Toast.create({ title: "Hi", message: "", classes });
+        expect(classesOf()).toEqual(["bg-primary", "text-white"]);
+    });
+
+    it("adds nothing for an empty string", () => {
+        t.Toast.create({ title: "Hi", message: "", classes: "" as unknown as string[] });
+        expect(classesOf()).toEqual([]);
+    });
+});
+
+describe("dismissible", () => {
+    it.each([undefined, true])("keeps the close button when %s", (dismissible) => {
+        t.Toast.create({ title: "Hi", message: "", dismissible });
+        expect(only().querySelector(".btn-close")).not.toBeNull();
+    });
+
+    it("removes the close button when false", () => {
+        t.Toast.create({ title: "Hi", message: "", dismissible: false });
+        expect(only().querySelector(".btn-close")).toBeNull();
+        expect(only().querySelector(".toast-title")!.textContent).toBe("Hi");
+    });
+
+    it("leaves the next toast's close button alone", () => {
+        t.Toast.create({ title: "One", message: "", dismissible: false });
+        t.Toast.create({ title: "Two", message: "" });
+        expect(renderedToasts()[1].querySelector(".btn-close")).not.toBeNull();
+    });
+});
+
+describe("classes from JavaScript callers", () => {
+    it("turns non-string entries into class names, as classList.add() always did", () => {
+        t.Toast.create({ title: "Hi", message: "", classes: [5, null] as unknown as string[] });
+        expect(only().classList).toContain("5");
+        expect(only().classList).toContain("null");
+    });
+});

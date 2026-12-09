@@ -64,9 +64,16 @@ export enum TOAST_TIMERS {
     COUNTDOWN,
 }
 
+/** Where a toast is in its life: waiting in the queue, on the page, fading out, or gone. */
+type ToastState = "queued" | "shown" | "hiding" | "hidden";
+
 interface IToast {
     toast: HTMLElement;
     timeout?: number;
+    /** Undefined for a toast that was dropped because it was over the limit with the queue off. */
+    state?: ToastState;
+    /** Bootstrap's Toast instance, once the toast has been shown. */
+    bootstrapToast?: { hide(): void };
 }
 
 export interface IToastOptions {
@@ -74,7 +81,27 @@ export interface IToastOptions {
     message: string;
     status?: TOAST_STATUS;
     timeout?: number;
+    /**
+     * Extra classes for the toast element. An entry may hold several space-separated
+     * names: ["bg-primary", "text-white"] and ["bg-primary text-white"] are the same.
+     */
     classes?: string[];
+    /**
+     * Whether the toast has a close button. Defaults to true. With false, a toast with
+     * no timeout can only be closed from code, through the handle create() returns.
+     */
+    dismissible?: boolean;
+}
+
+/** Returned by Toast.create() to work with the toast after creating it. */
+export interface IToastHandle {
+    /** The toast's element. Exists straight away, even while the toast waits in the queue. */
+    element: HTMLElement;
+    /**
+     * Hides the toast. A queued toast is taken out of the queue and never shown.
+     * Does nothing if the toast is already hidden or was never going to be shown.
+     */
+    hide(): void;
 }
 
 export interface IConfiguration {
@@ -87,7 +114,7 @@ export interface IConfiguration {
 
 /** The part of Bootstrap 5's Toast plugin this library uses. */
 export interface BootstrapToastConstructor {
-    new (element: HTMLElement): { show(): void };
+    new (element: HTMLElement): { show(): void; hide(): void };
 }
 
 /**
@@ -237,8 +264,9 @@ export class Toast {
      * run timers for each's elapsed time since appearing, and remove them from the
      * DOM after they are hidden. Caps toast count at maxToastCount.
      * @param {IToastOptions} toastOptions Object containing all the desired toast options.
+     * @returns {IToastHandle} The toast's element and a way to hide it from code.
      */
-    public static create(toastOptions: IToastOptions): void {
+    public static create(toastOptions: IToastOptions): IToastHandle {
         const toastEl = TOAST_TEMPLATE.cloneNode(true) as HTMLElement;
 
         const toastTitle = toastEl.querySelector<HTMLElement>(".toast-title")!;
@@ -249,29 +277,56 @@ export class Toast {
 
         // Add any additional classes to the toast
         if (toastOptions.classes) {
-            toastEl.classList.add(...toastOptions.classes);
+            toastEl.classList.add(...splitClasses(toastOptions.classes));
+        }
+
+        if (toastOptions.dismissible === false) {
+            toastEl.querySelector(".btn-close")!.remove();
         }
 
         this.setStatus(toastEl, toastOptions.status);
-
-        // Add toast to the queue if it would exceed maxToastCount
-        if (this.currentToastCount >= this.maxToastCount) {
-            if (!this.queueEnabled) return;
-
-            const toastToQueue: IToast = {
-                toast: toastEl,
-                timeout: toastOptions.timeout,
-            };
-            this.queue.push(toastToQueue);
-            return;
-        }
 
         const toastInfo: IToast = {
             toast: toastEl,
             timeout: toastOptions.timeout,
         };
+        const handle: IToastHandle = {
+            element: toastEl,
+            hide: () => this.hideToast(toastInfo),
+        };
+
+        // Add toast to the queue if it would exceed maxToastCount
+        if (this.currentToastCount >= this.maxToastCount) {
+            if (!this.queueEnabled) return handle;
+
+            toastInfo.state = "queued";
+            this.queue.push(toastInfo);
+            return handle;
+        }
 
         this.render(toastInfo);
+        return handle;
+    }
+
+    /**
+     * Hides a toast created by create(), wherever it is in its life.
+     * @param {IToast} toastInfo The toast to hide.
+     */
+    private static hideToast(toastInfo: IToast): void {
+        switch (toastInfo.state) {
+            case "queued": {
+                const index = this.queue.indexOf(toastInfo);
+                if (index !== -1) this.queue.splice(index, 1);
+                toastInfo.state = "hidden";
+                break;
+            }
+            case "shown":
+                // Bootstrap fires hidden.bs.toast when done, which removes the toast as usual.
+                // Marked first so a second hide() during the fade does nothing.
+                toastInfo.state = "hiding";
+                toastInfo.bootstrapToast!.hide();
+                break;
+        }
     }
 
     /**
@@ -322,11 +377,17 @@ export class Toast {
         // Initialize Bootstrap 5's toast plugin
         const BootstrapToast = resolveBootstrapToast();
         const bsToast = new BootstrapToast(toastInfo.toast);
+        toastInfo.state = "shown";
+        toastInfo.bootstrapToast = bsToast;
         bsToast.show();
         this.currentToastCount++;
 
-        // When the toast hides, remove it from the DOM
+        // When the toast hides, remove it from the DOM. Bootstrap can fire this more than once
+        // if the toast is hidden again during its fade (say, the close button clicked twice),
+        // so only the first one counts.
         toastInfo.toast.addEventListener("hidden.bs.toast", () => {
+            if (toastInfo.state === "hidden") return;
+            toastInfo.state = "hidden";
             TOAST_CONTAINER.removeChild(toastInfo.toast);
             this.currentToastCount--;
             if (this.queueEnabled && this.queue.length > 0 && this.currentToastCount < this.maxToastCount) {
@@ -445,4 +506,21 @@ export class Toast {
     public static oldEnableTimers(enabled: boolean): void {
         this.timersEnabled = enabled ? TOAST_TIMERS.ELAPSED : TOAST_TIMERS.DISABLED;
     }
+}
+
+/**
+ * Turns the classes option into individual class names. classList.add() throws on a
+ * name containing a space or an empty one, so "bg-primary text-white" is split up and
+ * extra spaces are dropped. A plain string is accepted too, for JavaScript callers.
+ */
+function splitClasses(classes: string | string[]): string[] {
+    const names: string[] = [];
+    for (const entry of typeof classes === "string" ? [classes] : classes) {
+        // String() because JavaScript callers may pass anything, which classList.add() used
+        // to convert to a string without complaint.
+        for (const name of String(entry).split(/\s+/)) {
+            if (name) names.push(name);
+        }
+    }
+    return names;
 }

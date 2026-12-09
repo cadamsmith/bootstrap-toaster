@@ -44,7 +44,26 @@ export interface IToastOptions {
     message: string;
     status?: TOAST_STATUS;
     timeout?: number;
+    /**
+     * Extra classes for the toast element. An entry may hold several space-separated
+     * names: ["bg-primary", "text-white"] and ["bg-primary text-white"] are the same.
+     */
     classes?: string[];
+    /**
+     * Whether the toast has a close button. Defaults to true. With false, a toast with
+     * no timeout can only be closed from code, through the handle create() returns.
+     */
+    dismissible?: boolean;
+}
+/** Returned by Toast.create() to work with the toast after creating it. */
+export interface IToastHandle {
+    /** The toast's element. Exists straight away, even while the toast waits in the queue. */
+    element: HTMLElement;
+    /**
+     * Hides the toast. A queued toast is taken out of the queue and never shown.
+     * Does nothing if the toast is already hidden or was never going to be shown.
+     */
+    hide(): void;
 }
 export interface IConfiguration {
     maxToasts?: number;
@@ -57,6 +76,7 @@ export interface IConfiguration {
 export interface BootstrapToastConstructor {
     new (element: HTMLElement): {
         show(): void;
+        hide(): void;
     };
 }
 export declare class Toast {
@@ -106,8 +126,14 @@ export declare class Toast {
      * run timers for each's elapsed time since appearing, and remove them from the
      * DOM after they are hidden. Caps toast count at maxToastCount.
      * @param {IToastOptions} toastOptions Object containing all the desired toast options.
+     * @returns {IToastHandle} The toast's element and a way to hide it from code.
      */
-    static create(toastOptions: IToastOptions): void;
+    static create(toastOptions: IToastOptions): IToastHandle;
+    /**
+     * Hides a toast created by create(), wherever it is in its life.
+     * @param {IToast} toastInfo The toast to hide.
+     */
+    private static hideToast;
     /**
      * Sets the status icon and modifies ARIA properties if the context necessitates it
      * @param {HTMLElement} toastEl The HTML of the toast being modified.

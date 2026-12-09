@@ -10,4 +10,4 @@ import { setBootstrapToast } from "./toaster.js";
 setBootstrapToast(BootstrapToast);
 
 export { Toast, TOAST_STATUS, TOAST_PLACEMENT, TOAST_THEME, TOAST_TIMERS } from "./toaster.js";
-export type { IToastOptions, IConfiguration } from "./toaster.js";
+export type { IToastOptions, IToastHandle, IConfiguration } from "./toaster.js";

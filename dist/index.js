@@ -177,6 +177,7 @@ var Toast = class {
    * run timers for each's elapsed time since appearing, and remove them from the
    * DOM after they are hidden. Caps toast count at maxToastCount.
    * @param {IToastOptions} toastOptions Object containing all the desired toast options.
+   * @returns {IToastHandle} The toast's element and a way to hide it from code.
    */
   static create(toastOptions) {
     const toastEl = TOAST_TEMPLATE.cloneNode(true);
@@ -185,23 +186,46 @@ var Toast = class {
     const toastBody = toastEl.querySelector(".toast-body");
     toastBody.innerHTML = toastOptions.message;
     if (toastOptions.classes) {
-      toastEl.classList.add(...toastOptions.classes);
+      toastEl.classList.add(...splitClasses(toastOptions.classes));
+    }
+    if (toastOptions.dismissible === false) {
+      toastEl.querySelector(".btn-close").remove();
     }
     this.setStatus(toastEl, toastOptions.status);
-    if (this.currentToastCount >= this.maxToastCount) {
-      if (!this.queueEnabled) return;
-      const toastToQueue = {
-        toast: toastEl,
-        timeout: toastOptions.timeout
-      };
-      this.queue.push(toastToQueue);
-      return;
-    }
     const toastInfo = {
       toast: toastEl,
       timeout: toastOptions.timeout
     };
+    const handle = {
+      element: toastEl,
+      hide: () => this.hideToast(toastInfo)
+    };
+    if (this.currentToastCount >= this.maxToastCount) {
+      if (!this.queueEnabled) return handle;
+      toastInfo.state = "queued";
+      this.queue.push(toastInfo);
+      return handle;
+    }
     this.render(toastInfo);
+    return handle;
+  }
+  /**
+   * Hides a toast created by create(), wherever it is in its life.
+   * @param {IToast} toastInfo The toast to hide.
+   */
+  static hideToast(toastInfo) {
+    switch (toastInfo.state) {
+      case "queued": {
+        const index = this.queue.indexOf(toastInfo);
+        if (index !== -1) this.queue.splice(index, 1);
+        toastInfo.state = "hidden";
+        break;
+      }
+      case "shown":
+        toastInfo.state = "hiding";
+        toastInfo.bootstrapToast.hide();
+        break;
+    }
   }
   /**
    * Sets the status icon and modifies ARIA properties if the context necessitates it
@@ -245,9 +269,13 @@ var Toast = class {
     TOAST_CONTAINER.appendChild(toastInfo.toast);
     const BootstrapToast2 = resolveBootstrapToast();
     const bsToast = new BootstrapToast2(toastInfo.toast);
+    toastInfo.state = "shown";
+    toastInfo.bootstrapToast = bsToast;
     bsToast.show();
     this.currentToastCount++;
     toastInfo.toast.addEventListener("hidden.bs.toast", () => {
+      if (toastInfo.state === "hidden") return;
+      toastInfo.state = "hidden";
       TOAST_CONTAINER.removeChild(toastInfo.toast);
       this.currentToastCount--;
       if (this.queueEnabled && this.queue.length > 0 && this.currentToastCount < this.maxToastCount) {
@@ -355,6 +383,15 @@ Toast.timersEnabled = 1 /* ELAPSED */;
 /** Controls whether to queue toasts that exceed the maximum toast count. */
 Toast.queueEnabled = true;
 Toast.queue = [];
+function splitClasses(classes) {
+  const names = [];
+  for (const entry of typeof classes === "string" ? [classes] : classes) {
+    for (const name of String(entry).split(/\s+/)) {
+      if (name) names.push(name);
+    }
+  }
+  return names;
+}
 
 // src/index.ts
 setBootstrapToast(BootstrapToast);

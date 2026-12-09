@@ -29,3 +29,60 @@ it("shows a toast with real Bootstrap and removes it after its timeout", () => {
     vi.advanceTimersByTime(5000);
     expect(document.querySelector("#toastContainer .toast")).toBeNull();
 });
+
+it("hides a toast with no timeout and no close button from code, with real Bootstrap", () => {
+    const { Toast } = window as unknown as { Toast: { create(o: object): { hide(): void } } };
+    const handle = Toast.create({ title: "Saving", message: "Please wait", dismissible: false });
+
+    vi.advanceTimersByTime(60_000);
+    expect(document.querySelector("#toastContainer .toast")).not.toBeNull();
+
+    handle.hide();
+    vi.advanceTimersByTime(1000);
+    expect(document.querySelector("#toastContainer .toast")).toBeNull();
+});
+
+it("survives hide() being called twice during the fade, with real Bootstrap", () => {
+    type Handle = { hide(): void };
+    const { Toast } = window as unknown as {
+        Toast: { create(o: object): Handle; setMaxCount(n: number): void };
+    };
+    const errors: unknown[] = [];
+    window.addEventListener("error", (e) => errors.push(e.error));
+    Toast.setMaxCount(1);
+    const first = Toast.create({ title: "First", message: "" });
+    Toast.create({ title: "Second", message: "" });
+    vi.advanceTimersByTime(1000);
+
+    first.hide();
+    first.hide();
+    vi.advanceTimersByTime(1000);
+
+    const titles = () =>
+        Array.from(document.querySelectorAll("#toastContainer .toast-title")).map((el) => el.textContent);
+    expect(errors).toEqual([]);
+    expect(titles()).toEqual(["Second"]);
+
+    // The count must still be right: with a limit of 1, a third toast waits in the queue.
+    Toast.create({ title: "Third", message: "" });
+    expect(titles()).toEqual(["Second"]);
+});
+
+it("survives the close button being clicked twice during the fade, with real Bootstrap", () => {
+    const { Toast } = window as unknown as { Toast: { create(o: object): void; setMaxCount(n: number): void } };
+    const errors: unknown[] = [];
+    window.addEventListener("error", (e) => errors.push(e.error));
+    Toast.setMaxCount(1);
+    Toast.create({ title: "First", message: "" });
+    Toast.create({ title: "Second", message: "" });
+    vi.advanceTimersByTime(1000);
+
+    const close = document.querySelector<HTMLElement>("#toastContainer .btn-close")!;
+    close.click();
+    close.click();
+    vi.advanceTimersByTime(1000);
+
+    const titles = Array.from(document.querySelectorAll("#toastContainer .toast-title")).map((el) => el.textContent);
+    expect(errors).toEqual([]);
+    expect(titles).toEqual(["Second"]);
+});
