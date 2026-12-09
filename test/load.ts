@@ -1,45 +1,58 @@
-/// <reference path="../js/bootstrap-toaster.d.ts" />
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { vi } from "vitest";
+import type * as ToasterModule from "../src/toaster";
 
 /**
- * Loads the shipped library into the current test DOM and returns its globals.
+ * Loads a fresh copy of the library into the current test DOM and returns its API.
  *
- * The library is a plain script with no exports: it appends its container to
- * document.body as soon as it runs and keeps all state on the static Toast class.
- * Running it afresh for each test gives every test a new container, template and
+ * Every test suite runs once per target (see vitest.config.mts):
+ * - "src":        the TypeScript source, imported as a module.
+ * - "bundle":     dist/bootstrap-toaster.js, the script-tag build, run as a script
+ *               so it sets its globals on window.
+ * - "bundle-min": dist/bootstrap-toaster.min.js, the same build minified: the file
+ *               jsDelivr and unpkg serve by default.
+ *
+ * Loading afresh for each test gives every test a new container, template and
  * Toast class, so counts, queues and theme styles never leak between tests.
- *
- * When the library becomes an ES module, this is the only file that should need
- * to change: replace the eval with an import (and a reset, if state stays static).
  */
-// Built with node:path, not new URL(): happy-dom replaces the global URL class.
-const SOURCE_PATH = resolve(import.meta.dirname, "../js/bootstrap-toaster.js");
-const SOURCE = readFileSync(SOURCE_PATH, "utf8");
+export type Toaster = Pick<
+    typeof ToasterModule,
+    "Toast" | "TOAST_STATUS" | "TOAST_PLACEMENT" | "TOAST_THEME" | "TOAST_TIMERS"
+>;
 
-export interface Toaster {
-    Toast: typeof Toast;
-    TOAST_STATUS: typeof TOAST_STATUS;
-    TOAST_PLACEMENT: typeof TOAST_PLACEMENT;
-    TOAST_THEME: typeof TOAST_THEME;
-    TOAST_TIMERS: typeof TOAST_TIMERS;
-}
+const TARGET = process.env.TOASTER_TARGET ?? "src";
 
-export function loadToaster(): Toaster {
+export async function loadToaster(): Promise<Toaster> {
     document.body.innerHTML = "";
     installBootstrapStub();
-    return new Function(
-        `${SOURCE}\nreturn { Toast, TOAST_STATUS, TOAST_PLACEMENT, TOAST_THEME, TOAST_TIMERS };`,
-    )() as Toaster;
+
+    if (TARGET === "bundle" || TARGET === "bundle-min") {
+        new Function(bundleSource())();
+        const { Toast, TOAST_STATUS, TOAST_PLACEMENT, TOAST_THEME, TOAST_TIMERS } = window as unknown as Toaster;
+        return { Toast, TOAST_STATUS, TOAST_PLACEMENT, TOAST_THEME, TOAST_TIMERS };
+    }
+
+    vi.resetModules();
+    return await import("../src/toaster");
+}
+
+let cachedBundle: string | undefined;
+function bundleSource(): string {
+    // Built with node:path, not new URL(): happy-dom replaces the global URL class.
+    // `npm test` builds dist/ first (pretest), so this is never stale.
+    const file = TARGET === "bundle-min" ? "bootstrap-toaster.min.js" : "bootstrap-toaster.js";
+    cachedBundle ??= readFileSync(resolve(import.meta.dirname, "../dist", file), "utf8");
+    return cachedBundle;
 }
 
 /**
- * Minimal stand-in for Bootstrap 5's Toast plugin. The library only calls
- * `new bootstrap.Toast(el).show()`, then waits for `hidden.bs.toast`, which tests
- * fire themselves with {@link hide} so they don't depend on CSS transitions.
+ * Minimal stand-in for Bootstrap 5's Toast plugin on window.bootstrap. The library
+ * only calls `new bootstrap.Toast(el).show()`, then waits for `hidden.bs.toast`, which
+ * tests fire themselves with {@link hide} so they don't depend on CSS transitions.
  */
 function installBootstrapStub(): void {
-    (window as any).bootstrap = {
+    (window as unknown as { bootstrap: unknown }).bootstrap = {
         Toast: class {
             constructor(public element: HTMLElement) {}
             show(): void {}

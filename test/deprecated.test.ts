@@ -3,8 +3,8 @@ import { container, loadToaster, renderedToasts, type Toaster } from "./load";
 
 let t: Toaster;
 
-beforeEach(() => {
-    t = loadToaster();
+beforeEach(async () => {
+    t = await loadToaster();
 });
 
 // The pre-v5 API, kept for backwards compatibility. These check that each old

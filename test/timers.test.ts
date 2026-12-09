@@ -3,9 +3,9 @@ import { hide, loadToaster, renderedToasts, type Toaster } from "./load";
 
 let t: Toaster;
 
-beforeEach(() => {
+beforeEach(async () => {
     vi.useFakeTimers();
-    t = loadToaster();
+    t = await loadToaster();
 });
 
 afterEach(() => {

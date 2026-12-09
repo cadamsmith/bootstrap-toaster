@@ -15,4 +15,19 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run typecheck
+      # Builds dist/ (pretest) and runs the tests against both src/ and the built bundle.
       - run: npm test
+      # Type-checks the packed package from a separate project, as a TypeScript user would.
+      - run: npm run check:package
+      - name: Check committed dist/ matches the source
+        run: |
+          if ! git diff --exit-code -- dist; then
+            echo "::error::dist/ is out of date. Run 'npm run build' and commit the result."
+            exit 1
+          fi
+          if [ -n "$(git status --porcelain -- dist)" ]; then
+            git status --porcelain -- dist
+            echo "::error::dist/ has files that aren't committed. Run 'npm run build' and commit the result."
+            exit 1
+          fi

@@ -2,14 +2,37 @@
   "name": "@cadamsmith/bootstrap-toaster",
   "version": "5.1.0",
   "description": "Robust, plug & play generator for Bootstrap toasts.",
-  "main": "js/bootstrap-toaster.js",
-  "dependencies": {
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./global": {
+      "types": "./dist/global.d.ts"
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "jsdelivr": "dist/bootstrap-toaster.min.js",
+  "unpkg": "dist/bootstrap-toaster.min.js",
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
     "bootstrap": ">=5.0.0",
     "bootstrap-icons": ">=1.4.0"
   },
   "scripts": {
+    "build": "rm -rf dist && node scripts/build.mjs && tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "pretest": "npm run build",
+    "prepack": "npm run build",
+    "check:package": "node scripts/check-package.mjs"
   },
   "repository": {
     "type": "git",
@@ -37,7 +60,12 @@
   },
   "homepage": "https://github.com/cadamsmith/bootstrap-toaster#readme",
   "devDependencies": {
+    "@types/bootstrap": "^5.2.11",
+    "bootstrap": "^5.3.9",
+    "esbuild": "^0.28.2",
     "happy-dom": "^21.0.4",
+    "typescript": "^7.0.2",
     "vitest": "^5.1.2"
-  }
+  },
+  "type": "module"
 }

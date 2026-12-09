@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { hide, loadToaster, renderedToasts, type Toaster } from "./load";
+import type { TOAST_STATUS } from "../src/toaster";
 
 let t: Toaster;
 
-beforeEach(() => {
-    t = loadToaster();
+beforeEach(async () => {
+    t = await loadToaster();
 });
 
 function only(): HTMLElement {
