@@ -1,6 +1,9 @@
 # Bootstrap Toaster
 Robust, plug &amp; play generator for Bootstrap toasts. Supports Bootstrap 4 and Bootstrap 5.
 
+> [!NOTE]
+> This repository continues [PeytonRG/BootstrapToaster](https://github.com/PeytonRG/BootstrapToaster), which has been archived by its original author. Its full history is preserved here.
+
 [![jsDelivr Download Stats](https://data.jsdelivr.com/v1/package/npm/bootstrap-toaster/badge?style=rounded)](https://www.jsdelivr.com/package/npm/bootstrap-toaster)
 [![CodeFactor](https://www.codefactor.io/repository/github/peytonrg/bootstraptoaster/badge)](https://www.codefactor.io/repository/github/peytonrg/bootstraptoaster)
 ![deployment](https://github.com/PeytonRG/BootstrapToaster/workflows/deployment/badge.svg)
