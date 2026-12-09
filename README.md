@@ -15,7 +15,7 @@ Load the stylesheets in `<head>`. Load the scripts at the end of `<body>`: the t
 <!-- In <head> -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/css/bootstrap.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@cadamsmith/bootstrap-toaster/css/bootstrap-toaster.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@cadamsmith/bootstrap-toaster/dist/bootstrap-toaster.min.css">
 
 <!-- At the end of <body> -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"></script>
@@ -32,7 +32,7 @@ npm install @cadamsmith/bootstrap-toaster bootstrap bootstrap-icons
 ```ts
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.min.css";
-import "@cadamsmith/bootstrap-toaster/css/bootstrap-toaster.min.css";
+import "@cadamsmith/bootstrap-toaster/dist/bootstrap-toaster.min.css";
 import { Toast, TOAST_STATUS } from "@cadamsmith/bootstrap-toaster";
 
 Toast.create({ title: "Saved", message: "Your changes were saved.", status: TOAST_STATUS.SUCCESS, timeout: 5000 });

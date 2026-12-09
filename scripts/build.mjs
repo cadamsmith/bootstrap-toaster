@@ -1,5 +1,6 @@
-// Builds dist/: the ES module (index.js) and the script-tag bundles
-// (bootstrap-toaster.js and .min.js). Type declarations come from tsc.
+// Builds dist/: the ES module (index.js), the script-tag bundles
+// (bootstrap-toaster.js and .min.js) and the stylesheet (bootstrap-toaster.css
+// and .min.css). Type declarations come from tsc.
 import { build } from "esbuild";
 import { readFileSync } from "node:fs";
 
@@ -17,7 +18,7 @@ const shared = {
     bundle: true,
     target: "es2015",
     sourcemap: true,
-    banner: { js: banner },
+    banner: { js: banner, css: banner },
     logLevel: "info",
 };
 
@@ -40,6 +41,17 @@ await Promise.all([
         entryPoints: ["src/browser.ts"],
         outfile: "dist/bootstrap-toaster.min.js",
         format: "iife",
+        minify: true,
+    }),
+    build({
+        ...shared,
+        entryPoints: ["src/bootstrap-toaster.css"],
+        outfile: "dist/bootstrap-toaster.css",
+    }),
+    build({
+        ...shared,
+        entryPoints: ["src/bootstrap-toaster.css"],
+        outfile: "dist/bootstrap-toaster.min.css",
         minify: true,
     }),
 ]);

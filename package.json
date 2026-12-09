@@ -10,15 +10,13 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./css/*": "./css/*",
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"
   },
   "jsdelivr": "dist/bootstrap-toaster.min.js",
   "unpkg": "dist/bootstrap-toaster.min.js",
   "files": [
-    "dist",
-    "css"
+    "dist"
   ],
   "peerDependencies": {
     "bootstrap": ">=5.0.0",

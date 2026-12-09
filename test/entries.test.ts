@@ -69,10 +69,11 @@ describe("script-tag bundle (dist/bootstrap-toaster.js)", () => {
         expect(started).toHaveLength(1);
     });
 
-    it.each([
-        ["bootstrap-toaster.js", bundle],
-        ["bootstrap-toaster.min.js", minified],
-    ])("%s keeps the copyright notice", (_name, source) => {
-        expect(source).toContain("Copyright (c) 2021 Peyton Gasink");
-    });
+    it.each(["bootstrap-toaster.js", "bootstrap-toaster.min.js", "bootstrap-toaster.css", "bootstrap-toaster.min.css"])(
+        "dist/%s keeps the copyright notice",
+        (file) => {
+            const source = readFileSync(resolve(import.meta.dirname, "../dist", file), "utf8");
+            expect(source).toContain("Copyright (c) 2021 Peyton Gasink");
+        },
+    );
 });
