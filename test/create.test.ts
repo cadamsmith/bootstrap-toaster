@@ -1,0 +1,117 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { hide, loadToaster, renderedToasts, type Toaster } from "./load";
+
+let t: Toaster;
+
+beforeEach(() => {
+    t = loadToaster();
+});
+
+function only(): HTMLElement {
+    const toasts = renderedToasts();
+    expect(toasts).toHaveLength(1);
+    return toasts[0];
+}
+
+describe("create", () => {
+    it("renders the title as text and the message as HTML", () => {
+        t.Toast.create({ title: "<b>Title</b>", message: "Hello <em>world</em>" });
+        const toast = only();
+        expect(toast.querySelector(".toast-title")!.textContent).toBe("<b>Title</b>");
+        expect(toast.querySelector(".toast-body em")!.textContent).toBe("world");
+    });
+
+    it("adds custom classes to the toast", () => {
+        t.Toast.create({ title: "Hi", message: "", classes: ["custom-a", "custom-b"] });
+        expect(only().classList).toContain("custom-a");
+        expect(only().classList).toContain("custom-b");
+    });
+
+    it("starts each toast from a clean template", () => {
+        t.Toast.create({ title: "First", message: "", status: t.TOAST_STATUS.DANGER, classes: ["x"] });
+        t.Toast.create({ title: "Second", message: "" });
+        const second = renderedToasts()[1];
+        expect(second.classList).not.toContain("x");
+        expect(second.getAttribute("role")).toBe("status");
+        expect(second.querySelector(".status-icon")!.className).toBe("status-icon bi me-2 d-none");
+    });
+
+    it("hands the toast to Bootstrap and removes it from the page once hidden", () => {
+        t.Toast.create({ title: "Hi", message: "" });
+        const toast = only();
+        hide(toast);
+        expect(renderedToasts()).toHaveLength(0);
+    });
+});
+
+describe("status", () => {
+    const cases: [keyof typeof TOAST_STATUS, string, string, string][] = [
+        ["SUCCESS", "text-success bi-check-circle-fill", "status", "polite"],
+        ["DANGER", "text-danger bi-x-circle-fill", "alert", "assertive"],
+        ["WARNING", "text-warning bi-exclamation-circle-fill", "alert", "assertive"],
+        ["INFO", "text-info bi-info-circle-fill", "status", "polite"],
+    ];
+
+    it.each(cases)("%s shows %s with role=%s and aria-live=%s", (status, icon, role, live) => {
+        t.Toast.create({ title: "Hi", message: "", status: t.TOAST_STATUS[status] });
+        const toast = only();
+        expect(toast.querySelector(".status-icon")!.className).toBe(`status-icon bi me-2 ${icon}`);
+        expect(toast.getAttribute("role")).toBe(role);
+        expect(toast.getAttribute("aria-live")).toBe(live);
+    });
+
+    it("hides the icon when no status is given", () => {
+        t.Toast.create({ title: "Hi", message: "" });
+        expect(only().querySelector(".status-icon")!.classList).toContain("d-none");
+    });
+});
+
+describe("timeout", () => {
+    it("sets Bootstrap's autohide delay when greater than 0", () => {
+        t.Toast.create({ title: "Hi", message: "", timeout: 5000 });
+        expect(only().getAttribute("data-bs-autohide")).toBe("true");
+        expect(only().getAttribute("data-bs-delay")).toBe("5000");
+    });
+
+    it.each([0, undefined])("leaves the toast up until dismissed when %s", (timeout) => {
+        t.Toast.create({ title: "Hi", message: "", timeout });
+        expect(only().getAttribute("data-bs-autohide")).toBe("false");
+        expect(only().hasAttribute("data-bs-delay")).toBe(false);
+    });
+});
+
+describe("queue", () => {
+    function createMany(n: number) {
+        for (let i = 1; i <= n; i++) t.Toast.create({ title: `Toast ${i}`, message: "" });
+    }
+    const titles = () => renderedToasts().map((el) => el.querySelector(".toast-title")!.textContent);
+
+    it("holds toasts over the limit and shows them in order as others are hidden", () => {
+        t.Toast.setMaxCount(2);
+        createMany(4);
+        expect(titles()).toEqual(["Toast 1", "Toast 2"]);
+
+        hide(renderedToasts()[0]);
+        expect(titles()).toEqual(["Toast 2", "Toast 3"]);
+
+        hide(renderedToasts()[0]);
+        hide(renderedToasts()[0]);
+        expect(titles()).toEqual(["Toast 4"]);
+    });
+
+    it("drops toasts over the limit when disabled", () => {
+        t.Toast.setMaxCount(1);
+        t.Toast.enableQueue(false);
+        createMany(2);
+        hide(renderedToasts()[0]);
+        expect(renderedToasts()).toHaveLength(0);
+    });
+
+    it("throws away anything already queued when disabled", () => {
+        t.Toast.setMaxCount(1);
+        createMany(3);
+        t.Toast.enableQueue(false);
+        hide(renderedToasts()[0]);
+        expect(renderedToasts()).toHaveLength(0);
+    });
+});
