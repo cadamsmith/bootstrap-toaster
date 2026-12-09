@@ -18,6 +18,8 @@ jobs:
       - run: npm run typecheck
       # Builds dist/ (pretest) and runs the tests against both src/ and the built bundle.
       - run: npm test
+      # Type-checks the packed package from a separate project, as a TypeScript user would.
+      - run: npm run check:package
       - name: Check committed dist/ matches the source
         run: |
           if ! git diff --exit-code -- dist; then

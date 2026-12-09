@@ -1,8 +1,9 @@
 // Builds dist/: the ES module (index.js), the script-tag bundles
 // (bootstrap-toaster.js and .min.js) and the stylesheet (bootstrap-toaster.css
-// and .min.css). Type declarations come from tsc.
+// and .min.css). Module type declarations come from tsc; the hand-written
+// global ones for the script-tag build are copied as they are.
 import { build } from "esbuild";
-import { readFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 
 const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
@@ -55,3 +56,6 @@ await Promise.all([
         minify: true,
     }),
 ]);
+
+mkdirSync("dist", { recursive: true });
+copyFileSync("src/global.d.ts", "dist/global.d.ts");

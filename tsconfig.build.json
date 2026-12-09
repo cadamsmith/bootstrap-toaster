@@ -7,8 +7,14 @@
         "stripInternal": true,
         "outDir": "dist",
         "rootDir": "src",
-        "types": []
+        "types": [],
+        "module": "nodenext",
+        "moduleResolution": "nodenext"
     },
-    "include": ["src"],
-    "exclude": ["src/browser.ts"]
+    "include": [
+        "src"
+    ],
+    "exclude": [
+        "src/browser.ts"
+    ]
 }

@@ -25,6 +25,11 @@ Load the stylesheets in `<head>`. Load the scripts at the end of `<body>`: the t
 </script>
 ```
 
+Using TypeScript with the script tag? Install the package for its types and add its globals to `tsconfig.json`:
+```json
+{ "compilerOptions": { "types": ["@cadamsmith/bootstrap-toaster/global"] } }
+```
+
 ### npm
 ```sh
 npm install @cadamsmith/bootstrap-toaster bootstrap bootstrap-icons

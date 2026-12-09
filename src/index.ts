@@ -5,9 +5,9 @@
  * rather than a global `window.bootstrap`, which Bootstrap's own ES modules don't set.
  */
 import { Toast as BootstrapToast } from "bootstrap";
-import { setBootstrapToast } from "./toaster";
+import { setBootstrapToast } from "./toaster.js";
 
 setBootstrapToast(BootstrapToast);
 
-export { Toast, TOAST_STATUS, TOAST_PLACEMENT, TOAST_THEME, TOAST_TIMERS } from "./toaster";
-export type { IToastOptions, IConfiguration } from "./toaster";
+export { Toast, TOAST_STATUS, TOAST_PLACEMENT, TOAST_THEME, TOAST_TIMERS } from "./toaster.js";
+export type { IToastOptions, IConfiguration } from "./toaster.js";
