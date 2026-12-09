@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { container, loadToaster, renderedToasts, type Toaster } from "./load";
+import type { TOAST_PLACEMENT } from "../src/toaster";
 
 let t: Toaster;
 
-beforeEach(() => {
-    t = loadToaster();
+beforeEach(async () => {
+    t = await loadToaster();
 });
 
 afterEach(() => {
