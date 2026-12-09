@@ -13,7 +13,7 @@ The original demo page is available at [bootstraptoaster.peytongasink.dev](https
 Documentation is available in the original [Bootstrap Toaster Wiki](https://github.com/PeytonRG/BootstrapToaster/wiki).
 
 ## Credits
-Developed by Peyton Gasink
+Originally created by Peyton Gasink
 
 Currently maintained by [cadamsmith](https://github.com/cadamsmith).
 
