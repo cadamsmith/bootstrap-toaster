@@ -1,6 +1,6 @@
 {
   "name": "@cadamsmith/bootstrap-toaster",
-  "version": "5.1.0",
+  "version": "5.2.0",
   "description": "Robust, plug & play generator for Bootstrap toasts.",
   "main": "dist/index.js",
   "module": "dist/index.js",

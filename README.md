@@ -1,5 +1,5 @@
 # Bootstrap Toaster
-Robust, plug &amp; play generator for Bootstrap toasts. Supports Bootstrap 4 and Bootstrap 5.
+Robust, plug &amp; play generator for Bootstrap 5 toasts.
 
 > [!NOTE]
 > This repository continues [PeytonRG/BootstrapToaster](https://github.com/PeytonRG/BootstrapToaster), which has been archived by its original author. Its full history is preserved here.
@@ -57,6 +57,8 @@ saving.hide();
 
 ## Backwards compatibility
 Upgrades shouldn't break existing code: new features are opt-in, and breaking changes wait for a new major version.
+
+Version numbers continue from the original package, whose major version matches the Bootstrap major version it supports: 5.x is for Bootstrap 5.
 
 Coming from the original `bootstrap-toaster` package? Change the package name in your install command or CDN links. Files that were in `js/` and `css/` are now in `dist/`.
 

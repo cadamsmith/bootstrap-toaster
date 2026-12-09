@@ -1,5 +1,5 @@
 /*!
- * Bootstrap Toaster v5.1.0
+ * Bootstrap Toaster v5.2.0
  * Copyright (c) 2021 Peyton Gasink
  * Copyright (c) 2026 cadamsmith
  * Distributed under MIT License.
