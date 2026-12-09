@@ -46,16 +46,25 @@ function bundleSource(): string {
     return cachedBundle;
 }
 
+/** How many times the library asked Bootstrap to hide a toast, since the last load. */
+export let bootstrapHideCalls = 0;
+
 /**
  * Minimal stand-in for Bootstrap 5's Toast plugin on window.bootstrap. The library
- * only calls `new bootstrap.Toast(el).show()`, then waits for `hidden.bs.toast`, which
+ * calls `new bootstrap.Toast(el).show()`, then waits for `hidden.bs.toast`, which
  * tests fire themselves with {@link hide} so they don't depend on CSS transitions.
+ * `hide()` (used by the handle create() returns) fires that event straight away.
  */
 function installBootstrapStub(): void {
+    bootstrapHideCalls = 0;
     (window as unknown as { bootstrap: unknown }).bootstrap = {
         Toast: class {
             constructor(public element: HTMLElement) {}
             show(): void {}
+            hide(): void {
+                bootstrapHideCalls++;
+                hide(this.element);
+            }
         },
     };
 }

@@ -4,6 +4,7 @@ export default defineConfig({
     test: {
         // happy-dom rather than jsdom: the library sets innerText, which jsdom doesn't implement.
         environment: "happy-dom",
+        setupFiles: ["test/setup.ts"],
         projects: [
             {
                 // The behaviour suites, against the TypeScript source.

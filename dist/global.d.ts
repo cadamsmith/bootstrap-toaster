@@ -24,4 +24,5 @@ declare const TOAST_TIMERS: typeof import("./toaster.js").TOAST_TIMERS;
 type TOAST_TIMERS = import("./toaster.js").TOAST_TIMERS;
 
 type IToastOptions = import("./toaster.js").IToastOptions;
+type IToastHandle = import("./toaster.js").IToastHandle;
 type IConfiguration = import("./toaster.js").IConfiguration;

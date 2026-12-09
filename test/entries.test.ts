@@ -12,6 +12,7 @@ vi.mock("bootstrap", () => ({
         show() {
             shown.push(this.element);
         }
+        hide() {}
     },
 }));
 
@@ -63,6 +64,7 @@ describe("script-tag bundle (dist/bootstrap-toaster.js)", () => {
                     started.push(el);
                 }
                 show() {}
+                hide() {}
             },
         };
         (window as unknown as { Toast: { create(o: object): void } }).Toast.create({ title: "Hi", message: "" });

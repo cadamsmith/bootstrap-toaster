@@ -13,6 +13,12 @@ const config: IConfiguration = { enableQueue: false };
 Toast.create(options);
 Toast.configure(config);
 
+// create() returns a handle; class entries may hold several names; close button is optional.
+const handle: IToastHandle = Toast.create({ title: "Saving", message: "", classes: ["bg-primary text-white"], dismissible: false });
+const element: HTMLElement = handle.element;
+handle.hide();
+Toast.create({ title: "Hi", message: "", classes: ["bg-primary", "text-white"] });
+
 // @ts-expect-error: title and message are required
 Toast.create({ status: TOAST_STATUS.INFO });
 // @ts-expect-error: not a status

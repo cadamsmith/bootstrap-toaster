@@ -43,6 +43,23 @@ import { Toast, TOAST_STATUS } from "@cadamsmith/bootstrap-toaster";
 Toast.create({ title: "Saved", message: "Your changes were saved.", status: TOAST_STATUS.SUCCESS, timeout: 5000 });
 ```
 
+### Working with a toast after creating it
+`Toast.create()` returns a handle with the toast's `element` and a `hide()` method, so you can close a toast from code, for example once a save finishes:
+```js
+const saving = Toast.create({ title: "Saving", message: "Please wait…", dismissible: false });
+await save();
+saving.hide();
+```
+`hide()` also works on a toast still waiting in the queue: it's taken out and never shown.
+
+- `classes` adds your own classes to the toast: `classes: ["bg-primary", "text-white"]`. An entry can also hold several names separated by spaces.
+- `dismissible: false` leaves out the close button. A toast with no close button and no `timeout` can only be closed with `hide()`.
+
+## Backwards compatibility
+Upgrades shouldn't break existing code: new features are opt-in, and breaking changes wait for a new major version.
+
+Coming from the original `bootstrap-toaster` package? Change the package name in your install command or CDN links. Files that were in `js/` and `css/` are now in `dist/`.
+
 ## Demo
 The original demo page is available at [bootstraptoaster.peytongasink.dev](https://bootstraptoaster.peytongasink.dev) for you to try out the features Bootstrap Toaster has to offer. It is hosted by the original author and may not reflect changes made in this repository.
 
