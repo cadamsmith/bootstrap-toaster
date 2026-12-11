@@ -306,15 +306,7 @@ var Toast = class {
       }
       case 2 /* COUNTDOWN */: {
         if (toastInfo.timeout !== void 0 && toastInfo.timeout > 0) {
-          let seconds = toastInfo.timeout / 1e3;
-          timer.innerText = `${seconds}s`;
-          const countdownTimer = setInterval(() => {
-            timer.innerText = `${seconds - 1}s`;
-            seconds--;
-          }, 1e3);
-          toastInfo.toast.addEventListener("hidden.bs.toast", () => {
-            clearInterval(countdownTimer);
-          });
+          this.runCountdown(toastInfo, timer, toastInfo.timeout);
           break;
         }
       }
@@ -325,6 +317,60 @@ var Toast = class {
         break;
       }
     }
+  }
+  /**
+   * Counts down the whole seconds left before Bootstrap hides the toast, rounded up.
+   *
+   * Bootstrap pauses autohide while the pointer is over the toast or focus is inside it,
+   * and when both have left, starts the full delay again. This follows the same events
+   * and rules (see Toast._onInteraction in Bootstrap 5), so the two stay in step: the
+   * countdown holds while paused, then restarts from the full timeout.
+   * @param toastInfo The toast being shown.
+   * @param timer The header element that shows the time left.
+   * @param timeout The toast's delay in milliseconds.
+   */
+  static runCountdown(toastInfo, timer, timeout) {
+    let endsAt = 0;
+    let interval;
+    let hasMouse = false;
+    let hasKeyboard = false;
+    let stopped = false;
+    const show = () => {
+      const seconds = Math.max(0, Math.ceil((endsAt - Date.now()) / 1e3));
+      timer.innerText = `${seconds}s`;
+    };
+    const start = () => {
+      endsAt = Date.now() + timeout;
+      show();
+      interval = setInterval(show, 1e3);
+    };
+    const pause = () => {
+      clearInterval(interval);
+      interval = void 0;
+    };
+    const onInteraction = (event, isInteracting) => {
+      if (event.type === "mouseover" || event.type === "mouseout") hasMouse = isInteracting;
+      else hasKeyboard = isInteracting;
+      if (isInteracting) {
+        pause();
+        return;
+      }
+      const next = event.relatedTarget;
+      if (next && toastInfo.toast.contains(next)) return;
+      if (hasMouse || hasKeyboard || interval !== void 0 || stopped || toastInfo.state !== "shown") return;
+      start();
+    };
+    for (const type of ["mouseover", "focusin"]) {
+      toastInfo.toast.addEventListener(type, (event) => onInteraction(event, true));
+    }
+    for (const type of ["mouseout", "focusout"]) {
+      toastInfo.toast.addEventListener(type, (event) => onInteraction(event, false));
+    }
+    toastInfo.toast.addEventListener("hidden.bs.toast", () => {
+      stopped = true;
+      pause();
+    });
+    start();
   }
   /**
    * @deprecated This will be removed in a future version. Migrate to the new configure method.
