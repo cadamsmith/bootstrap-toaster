@@ -23,8 +23,11 @@ export type Toaster = Pick<
 
 const TARGET = process.env.TOASTER_TARGET ?? "src";
 
-export async function loadToaster(): Promise<Toaster> {
+export async function loadToaster(options: { withoutBody?: boolean } = {}): Promise<Toaster> {
+    // A test may have removed <body> to load the library the way a script in <head> runs.
+    if (!document.body) document.documentElement.appendChild(document.createElement("body"));
     document.body.innerHTML = "";
+    if (options.withoutBody) document.body.remove();
     installBootstrapStub();
 
     if (TARGET === "bundle" || TARGET === "bundle-min") {
@@ -74,7 +77,7 @@ export function hide(toastEl: Element): void {
     toastEl.dispatchEvent(new Event("hidden.bs.toast"));
 }
 
-/** The toast container the library inserted on load. */
+/** The toast container the library inserted on first use. */
 export function container(): HTMLElement {
     return document.getElementById("toastContainer")!;
 }

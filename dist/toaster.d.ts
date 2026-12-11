@@ -3,7 +3,7 @@
  * Distributed under MIT License.
  *
  * This file contains all the necessary scripting to programmatically
- * generate Bootstrap toasts. It first inserts a container at the bottom
+ * generate Bootstrap toasts. On first use it inserts a container at the bottom
  * of the DOM, then fills a toast template and inserts it into the container.
  *
  * Configuration options are also provided for toast placement, light & dark themes,

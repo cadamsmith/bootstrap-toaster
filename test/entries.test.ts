@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -69,6 +70,17 @@ describe("script-tag bundle (dist/bootstrap-toaster.js)", () => {
         };
         (window as unknown as { Toast: { create(o: object): void } }).Toast.create({ title: "Hi", message: "" });
         expect(started).toHaveLength(1);
+    });
+
+    it.each([
+        ["bootstrap-toaster.js", bundle],
+        ["bootstrap-toaster.min.js", minified],
+    ])("%s loads without touching the document", (_name, source) => {
+        // A context with a window but no document: loading must not reach for the DOM.
+        const context: Record<string, unknown> = {};
+        context.window = context;
+        expect(() => runInNewContext(source, context)).not.toThrow();
+        expect(context.Toast).toBeDefined();
     });
 
     it.each(["bootstrap-toaster.js", "bootstrap-toaster.min.js", "bootstrap-toaster.css", "bootstrap-toaster.min.css"])(
