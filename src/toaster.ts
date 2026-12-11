@@ -3,28 +3,48 @@
  * Distributed under MIT License.
  *
  * This file contains all the necessary scripting to programmatically
- * generate Bootstrap toasts. It first inserts a container at the bottom
+ * generate Bootstrap toasts. On first use it inserts a container at the bottom
  * of the DOM, then fills a toast template and inserts it into the container.
  *
  * Configuration options are also provided for toast placement, light & dark themes,
  * and the maximum number of toasts allowed on the page at a given time.
  */
 
-/** Container that generated toasts will be inserted into. */
-const TOAST_CONTAINER: HTMLDivElement = document.createElement("div");
-TOAST_CONTAINER.id = "toastContainer";
-TOAST_CONTAINER.className = "toast-container position-fixed top-0 end-0";
-TOAST_CONTAINER.setAttribute("aria-live", "polite");
-document.body.appendChild(TOAST_CONTAINER);
+/**
+ * Container that generated toasts will be inserted into. Created the first time it's
+ * needed, not when the script loads, so the library can be imported where there is no
+ * document (server-side rendering) or loaded in <head> before <body> exists.
+ */
+let toastContainerEl: HTMLDivElement | undefined;
 
-/** HTML markup for the toast template. */
-const TOAST_TEMPLATE: HTMLDivElement = document.createElement("div");
-TOAST_TEMPLATE.className = "toast";
-TOAST_TEMPLATE.setAttribute("role", "status");
-TOAST_TEMPLATE.setAttribute("aria-live", "polite");
-TOAST_TEMPLATE.setAttribute("aria-atomic", "true");
-TOAST_TEMPLATE.setAttribute("data-bs-autohide", "false");
-TOAST_TEMPLATE.innerHTML = `
+/** Returns the toast container, creating it and adding it to <body> as needed. */
+function toastContainer(): HTMLDivElement {
+    if (!toastContainerEl) {
+        toastContainerEl = document.createElement("div");
+        toastContainerEl.id = "toastContainer";
+        toastContainerEl.className = "toast-container position-fixed top-0 end-0";
+        toastContainerEl.setAttribute("aria-live", "polite");
+    }
+    // Before <body> exists (a script in <head>), settings go on the detached container,
+    // and it's added to the page on a later call.
+    if (!toastContainerEl.parentNode && document.body) {
+        document.body.appendChild(toastContainerEl);
+    }
+    return toastContainerEl;
+}
+
+/** HTML markup for the toast template. Created the first time it's needed. */
+let toastTemplateEl: HTMLDivElement | undefined;
+
+function toastTemplate(): HTMLDivElement {
+    if (!toastTemplateEl) {
+        toastTemplateEl = document.createElement("div");
+        toastTemplateEl.className = "toast";
+        toastTemplateEl.setAttribute("role", "status");
+        toastTemplateEl.setAttribute("aria-live", "polite");
+        toastTemplateEl.setAttribute("aria-atomic", "true");
+        toastTemplateEl.setAttribute("data-bs-autohide", "false");
+        toastTemplateEl.innerHTML = `
         <div class="toast-header">
             <span class="status-icon bi me-2" aria-hidden="true"></span>
             <strong class="me-auto toast-title"></strong>
@@ -32,6 +52,9 @@ TOAST_TEMPLATE.innerHTML = `
             <button type="button" class="btn-close ms-2" data-bs-dismiss="toast" aria-label="Close"></button>
         </div>
         <div class="toast-body"></div>`;
+    }
+    return toastTemplateEl;
+}
 
 /** Defines the valid status options for toasts. */
 export enum TOAST_STATUS {
@@ -184,37 +207,38 @@ export class Toast {
      * @param {TOAST_PLACEMENT} placement Placement of the toast container.
      */
     public static setPlacement(placement?: TOAST_PLACEMENT): void {
-        TOAST_CONTAINER.className = "toast-container position-fixed";
+        const container = toastContainer();
+        container.className = "toast-container position-fixed";
         switch (placement) {
             case TOAST_PLACEMENT.TOP_LEFT:
-                TOAST_CONTAINER.classList.add("top-0", "start-0");
+                container.classList.add("top-0", "start-0");
                 break;
             case TOAST_PLACEMENT.TOP_CENTER:
-                TOAST_CONTAINER.classList.add("top-0", "start-50", "translate-middle-x");
+                container.classList.add("top-0", "start-50", "translate-middle-x");
                 break;
             case TOAST_PLACEMENT.TOP_RIGHT:
-                TOAST_CONTAINER.classList.add("top-0", "end-0");
+                container.classList.add("top-0", "end-0");
                 break;
             case TOAST_PLACEMENT.MIDDLE_LEFT:
-                TOAST_CONTAINER.classList.add("top-50", "start-0", "translate-middle-y");
+                container.classList.add("top-50", "start-0", "translate-middle-y");
                 break;
             case TOAST_PLACEMENT.MIDDLE_CENTER:
-                TOAST_CONTAINER.classList.add("top-50", "start-50", "translate-middle");
+                container.classList.add("top-50", "start-50", "translate-middle");
                 break;
             case TOAST_PLACEMENT.MIDDLE_RIGHT:
-                TOAST_CONTAINER.classList.add("top-50", "end-0", "translate-middle-y");
+                container.classList.add("top-50", "end-0", "translate-middle-y");
                 break;
             case TOAST_PLACEMENT.BOTTOM_LEFT:
-                TOAST_CONTAINER.classList.add("bottom-0", "start-0");
+                container.classList.add("bottom-0", "start-0");
                 break;
             case TOAST_PLACEMENT.BOTTOM_CENTER:
-                TOAST_CONTAINER.classList.add("bottom-0", "start-50", "translate-middle-x");
+                container.classList.add("bottom-0", "start-50", "translate-middle-x");
                 break;
             case TOAST_PLACEMENT.BOTTOM_RIGHT:
-                TOAST_CONTAINER.classList.add("bottom-0", "end-0");
+                container.classList.add("bottom-0", "end-0");
                 break;
             default:
-                TOAST_CONTAINER.classList.add("top-0", "end-0");
+                container.classList.add("top-0", "end-0");
                 break;
         }
     }
@@ -224,25 +248,26 @@ export class Toast {
      * @param {TOAST_THEME} theme The toast theme.
      */
     public static setTheme(theme: TOAST_THEME | null = null): void {
-        const header = TOAST_TEMPLATE.querySelector<HTMLElement>(".toast-header")!;
+        const template = toastTemplate();
+        const header = template.querySelector<HTMLElement>(".toast-header")!;
         const close = header.querySelector<HTMLElement>(".btn-close")!;
         switch (theme) {
             case TOAST_THEME.LIGHT:
-                TOAST_TEMPLATE.style.backgroundColor = "var(--body-bg-color-light)";
-                TOAST_TEMPLATE.style.color = "var(--text-color-light)";
+                template.style.backgroundColor = "var(--body-bg-color-light)";
+                template.style.color = "var(--text-color-light)";
                 header.style.backgroundColor = "var(--header-bg-color-light)";
                 header.style.color = "var(--header-color-light)";
                 close.style.filter = "unset";
                 break;
             case TOAST_THEME.DARK:
-                TOAST_TEMPLATE.style.backgroundColor = "var(--body-bg-color-dark)";
-                TOAST_TEMPLATE.style.color = "var(--text-color-dark)";
+                template.style.backgroundColor = "var(--body-bg-color-dark)";
+                template.style.color = "var(--text-color-dark)";
                 header.style.backgroundColor = "var(--header-bg-color-dark)";
                 header.style.color = "var(--header-color-dark)";
                 close.style.filter = "invert(1) grayscale(100%) brightness(200%)";
                 break;
             default:
-                TOAST_TEMPLATE.removeAttribute("style");
+                template.removeAttribute("style");
                 header.removeAttribute("style");
                 close.removeAttribute("style");
                 break;
@@ -277,7 +302,7 @@ export class Toast {
      * @returns {IToastHandle} The toast's element and a way to hide it from code.
      */
     public static create(toastOptions: IToastOptions): IToastHandle {
-        const toastEl = TOAST_TEMPLATE.cloneNode(true) as HTMLElement;
+        const toastEl = toastTemplate().cloneNode(true) as HTMLElement;
 
         const toastTitle = toastEl.querySelector<HTMLElement>(".toast-title")!;
         toastTitle.innerText = toastOptions.title;
@@ -383,7 +408,7 @@ export class Toast {
 
         this.renderTimer(toastInfo);
 
-        TOAST_CONTAINER.appendChild(toastInfo.toast);
+        toastContainer().appendChild(toastInfo.toast);
         // Initialize Bootstrap 5's toast plugin
         const BootstrapToast = resolveBootstrapToast();
         const bsToast = new BootstrapToast(toastInfo.toast);
@@ -398,7 +423,7 @@ export class Toast {
         toastInfo.toast.addEventListener("hidden.bs.toast", () => {
             if (toastInfo.state === "hidden") return;
             toastInfo.state = "hidden";
-            TOAST_CONTAINER.removeChild(toastInfo.toast);
+            toastInfo.toast.remove();
             this.currentToastCount--;
             if (this.queueEnabled && this.queue.length > 0 && this.currentToastCount < this.maxToastCount) {
                 const queuedToast = this.queue.shift()!;

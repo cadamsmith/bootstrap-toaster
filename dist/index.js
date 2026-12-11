@@ -9,18 +9,29 @@
 import { Toast as BootstrapToast } from "bootstrap";
 
 // src/toaster.ts
-var TOAST_CONTAINER = document.createElement("div");
-TOAST_CONTAINER.id = "toastContainer";
-TOAST_CONTAINER.className = "toast-container position-fixed top-0 end-0";
-TOAST_CONTAINER.setAttribute("aria-live", "polite");
-document.body.appendChild(TOAST_CONTAINER);
-var TOAST_TEMPLATE = document.createElement("div");
-TOAST_TEMPLATE.className = "toast";
-TOAST_TEMPLATE.setAttribute("role", "status");
-TOAST_TEMPLATE.setAttribute("aria-live", "polite");
-TOAST_TEMPLATE.setAttribute("aria-atomic", "true");
-TOAST_TEMPLATE.setAttribute("data-bs-autohide", "false");
-TOAST_TEMPLATE.innerHTML = `
+var toastContainerEl;
+function toastContainer() {
+  if (!toastContainerEl) {
+    toastContainerEl = document.createElement("div");
+    toastContainerEl.id = "toastContainer";
+    toastContainerEl.className = "toast-container position-fixed top-0 end-0";
+    toastContainerEl.setAttribute("aria-live", "polite");
+  }
+  if (!toastContainerEl.parentNode && document.body) {
+    document.body.appendChild(toastContainerEl);
+  }
+  return toastContainerEl;
+}
+var toastTemplateEl;
+function toastTemplate() {
+  if (!toastTemplateEl) {
+    toastTemplateEl = document.createElement("div");
+    toastTemplateEl.className = "toast";
+    toastTemplateEl.setAttribute("role", "status");
+    toastTemplateEl.setAttribute("aria-live", "polite");
+    toastTemplateEl.setAttribute("aria-atomic", "true");
+    toastTemplateEl.setAttribute("data-bs-autohide", "false");
+    toastTemplateEl.innerHTML = `
         <div class="toast-header">
             <span class="status-icon bi me-2" aria-hidden="true"></span>
             <strong class="me-auto toast-title"></strong>
@@ -28,6 +39,9 @@ TOAST_TEMPLATE.innerHTML = `
             <button type="button" class="btn-close ms-2" data-bs-dismiss="toast" aria-label="Close"></button>
         </div>
         <div class="toast-body"></div>`;
+  }
+  return toastTemplateEl;
+}
 var TOAST_STATUS = /* @__PURE__ */ ((TOAST_STATUS2) => {
   TOAST_STATUS2[TOAST_STATUS2["SUCCESS"] = 1] = "SUCCESS";
   TOAST_STATUS2[TOAST_STATUS2["DANGER"] = 2] = "DANGER";
@@ -93,37 +107,38 @@ var Toast = class {
    * @param {TOAST_PLACEMENT} placement Placement of the toast container.
    */
   static setPlacement(placement) {
-    TOAST_CONTAINER.className = "toast-container position-fixed";
+    const container = toastContainer();
+    container.className = "toast-container position-fixed";
     switch (placement) {
       case 1 /* TOP_LEFT */:
-        TOAST_CONTAINER.classList.add("top-0", "start-0");
+        container.classList.add("top-0", "start-0");
         break;
       case 2 /* TOP_CENTER */:
-        TOAST_CONTAINER.classList.add("top-0", "start-50", "translate-middle-x");
+        container.classList.add("top-0", "start-50", "translate-middle-x");
         break;
       case 3 /* TOP_RIGHT */:
-        TOAST_CONTAINER.classList.add("top-0", "end-0");
+        container.classList.add("top-0", "end-0");
         break;
       case 4 /* MIDDLE_LEFT */:
-        TOAST_CONTAINER.classList.add("top-50", "start-0", "translate-middle-y");
+        container.classList.add("top-50", "start-0", "translate-middle-y");
         break;
       case 5 /* MIDDLE_CENTER */:
-        TOAST_CONTAINER.classList.add("top-50", "start-50", "translate-middle");
+        container.classList.add("top-50", "start-50", "translate-middle");
         break;
       case 6 /* MIDDLE_RIGHT */:
-        TOAST_CONTAINER.classList.add("top-50", "end-0", "translate-middle-y");
+        container.classList.add("top-50", "end-0", "translate-middle-y");
         break;
       case 7 /* BOTTOM_LEFT */:
-        TOAST_CONTAINER.classList.add("bottom-0", "start-0");
+        container.classList.add("bottom-0", "start-0");
         break;
       case 8 /* BOTTOM_CENTER */:
-        TOAST_CONTAINER.classList.add("bottom-0", "start-50", "translate-middle-x");
+        container.classList.add("bottom-0", "start-50", "translate-middle-x");
         break;
       case 9 /* BOTTOM_RIGHT */:
-        TOAST_CONTAINER.classList.add("bottom-0", "end-0");
+        container.classList.add("bottom-0", "end-0");
         break;
       default:
-        TOAST_CONTAINER.classList.add("top-0", "end-0");
+        container.classList.add("top-0", "end-0");
         break;
     }
   }
@@ -132,25 +147,26 @@ var Toast = class {
    * @param {TOAST_THEME} theme The toast theme.
    */
   static setTheme(theme = null) {
-    const header = TOAST_TEMPLATE.querySelector(".toast-header");
+    const template = toastTemplate();
+    const header = template.querySelector(".toast-header");
     const close = header.querySelector(".btn-close");
     switch (theme) {
       case 1 /* LIGHT */:
-        TOAST_TEMPLATE.style.backgroundColor = "var(--body-bg-color-light)";
-        TOAST_TEMPLATE.style.color = "var(--text-color-light)";
+        template.style.backgroundColor = "var(--body-bg-color-light)";
+        template.style.color = "var(--text-color-light)";
         header.style.backgroundColor = "var(--header-bg-color-light)";
         header.style.color = "var(--header-color-light)";
         close.style.filter = "unset";
         break;
       case 2 /* DARK */:
-        TOAST_TEMPLATE.style.backgroundColor = "var(--body-bg-color-dark)";
-        TOAST_TEMPLATE.style.color = "var(--text-color-dark)";
+        template.style.backgroundColor = "var(--body-bg-color-dark)";
+        template.style.color = "var(--text-color-dark)";
         header.style.backgroundColor = "var(--header-bg-color-dark)";
         header.style.color = "var(--header-color-dark)";
         close.style.filter = "invert(1) grayscale(100%) brightness(200%)";
         break;
       default:
-        TOAST_TEMPLATE.removeAttribute("style");
+        template.removeAttribute("style");
         header.removeAttribute("style");
         close.removeAttribute("style");
         break;
@@ -181,7 +197,7 @@ var Toast = class {
    * @returns {IToastHandle} The toast's element and a way to hide it from code.
    */
   static create(toastOptions) {
-    const toastEl = TOAST_TEMPLATE.cloneNode(true);
+    const toastEl = toastTemplate().cloneNode(true);
     const toastTitle = toastEl.querySelector(".toast-title");
     toastTitle.innerText = toastOptions.title;
     const toastBody = toastEl.querySelector(".toast-body");
@@ -267,7 +283,7 @@ var Toast = class {
       toastInfo.toast.setAttribute("data-bs-autohide", "true");
     }
     this.renderTimer(toastInfo);
-    TOAST_CONTAINER.appendChild(toastInfo.toast);
+    toastContainer().appendChild(toastInfo.toast);
     const BootstrapToast2 = resolveBootstrapToast();
     const bsToast = new BootstrapToast2(toastInfo.toast);
     toastInfo.state = "shown";
@@ -277,7 +293,7 @@ var Toast = class {
     toastInfo.toast.addEventListener("hidden.bs.toast", () => {
       if (toastInfo.state === "hidden") return;
       toastInfo.state = "hidden";
-      TOAST_CONTAINER.removeChild(toastInfo.toast);
+      toastInfo.toast.remove();
       this.currentToastCount--;
       if (this.queueEnabled && this.queue.length > 0 && this.currentToastCount < this.maxToastCount) {
         const queuedToast = this.queue.shift();

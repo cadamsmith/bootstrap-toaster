@@ -10,7 +10,7 @@ Robust, plug &amp; play generator for Bootstrap 5 toasts.
 Bootstrap Toaster needs Bootstrap 5's CSS and JavaScript, and Bootstrap Icons for the status icons.
 
 ### Script tag
-Load the stylesheets in `<head>`. Load the scripts at the end of `<body>`: the toaster adds its container to the page as soon as it runs.
+Load the stylesheets in `<head>` and the scripts at the end of `<body>`. The toaster adds its container to the page the first time it's used, so its script can also go in `<head>`. Create toasts once `<body>` exists.
 ```html
 <!-- In <head> -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/css/bootstrap.min.css">
@@ -42,6 +42,8 @@ import { Toast, TOAST_STATUS } from "@cadamsmith/bootstrap-toaster";
 
 Toast.create({ title: "Saved", message: "Your changes were saved.", status: TOAST_STATUS.SUCCESS, timeout: 5000 });
 ```
+
+Using server-side rendering (Next.js, Nuxt, SvelteKit, Astro…)? Import the toaster in code that runs only in the browser. The toaster itself doesn't touch the page until it's used, but Bootstrap's JavaScript needs `document` as soon as it's imported.
 
 ### Working with a toast after creating it
 `Toast.create()` returns a handle with the toast's `element` and a `hide()` method, so you can close a toast from code, for example once a save finishes:

@@ -13,11 +13,48 @@ afterEach(() => {
 });
 
 describe("on load", () => {
+    it("doesn't add anything to the page until it's used", () => {
+        expect(document.querySelector("#toastContainer")).toBeNull();
+        expect(document.body.children).toHaveLength(0);
+    });
+});
+
+describe("on first use", () => {
     it("appends a single toast container to the body, top right by default", () => {
+        t.Toast.create({ title: "One", message: "" });
+        t.Toast.create({ title: "Two", message: "" });
         expect(document.querySelectorAll("#toastContainer")).toHaveLength(1);
         expect(container().parentElement).toBe(document.body);
         expect(container().className).toBe("toast-container position-fixed top-0 end-0");
         expect(container().getAttribute("aria-live")).toBe("polite");
+        expect(renderedToasts()).toHaveLength(2);
+    });
+
+    it("adds the container when configured, before any toast is shown", () => {
+        t.Toast.configure({ placement: t.TOAST_PLACEMENT.BOTTOM_LEFT });
+        expect(document.querySelectorAll("#toastContainer")).toHaveLength(1);
+        expect(container().className).toBe("toast-container position-fixed bottom-0 start-0");
+    });
+});
+
+describe("loaded before <body> exists, as a script in <head>", () => {
+    beforeEach(async () => {
+        t = await loadToaster({ withoutBody: true });
+    });
+
+    it("can be configured, and shows toasts once <body> exists", () => {
+        expect(document.body).toBeNull();
+        t.Toast.setPlacement(t.TOAST_PLACEMENT.BOTTOM_LEFT);
+        t.Toast.setTheme(t.TOAST_THEME.DARK);
+        t.Toast.setMaxCount(2);
+
+        document.documentElement.appendChild(document.createElement("body"));
+        t.Toast.create({ title: "Hi", message: "" });
+
+        expect(container().parentElement).toBe(document.body);
+        expect(container().className).toBe("toast-container position-fixed bottom-0 start-0");
+        expect(renderedToasts()).toHaveLength(1);
+        expect(renderedToasts()[0].style.backgroundColor).toBe("var(--body-bg-color-dark)");
     });
 });
 
