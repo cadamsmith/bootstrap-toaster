@@ -22,7 +22,7 @@
     "dist"
   ],
   "peerDependencies": {
-    "bootstrap": ">=5.0.0",
+    "bootstrap": "^5.0.0",
     "bootstrap-icons": ">=1.4.0"
   },
   "scripts": {
@@ -47,7 +47,6 @@
     "notifications",
     "bootstrap",
     "bootstraptoaster",
-    "bootstrap4",
     "bootstrap5"
   ],
   "author": "Peyton Gasink <pg@auburn.edu> (https://peytongasink.dev)",
