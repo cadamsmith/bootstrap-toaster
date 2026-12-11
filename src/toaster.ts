@@ -150,14 +150,18 @@ export class Toast {
 
     /**
      * Shorthand function for quickly setting multiple global toast configurations.
-     * @param {IConfiguration} options Object containing all the desired toast options.
+     * Options left out (or undefined) keep their current setting.
+     * @param {IConfiguration} options Object containing the toast options to change.
      */
-    public static configure(options: IConfiguration): void {
-        this.setMaxCount(options?.maxToasts);
-        this.setPlacement(options?.placement);
-        this.setTheme(options?.theme);
-        this.enableTimers(options?.enableTimers);
-        this.enableQueue(options?.enableQueue);
+    public static configure(options?: IConfiguration): void {
+        // Compare with undefined, not truthiness: TOAST_TIMERS.DISABLED (0) and
+        // enableQueue: false are real settings. null is passed on: oldConfigure()
+        // relies on theme: null clearing the theme.
+        if (options?.maxToasts !== undefined) this.setMaxCount(options.maxToasts);
+        if (options?.placement !== undefined) this.setPlacement(options.placement);
+        if (options?.theme !== undefined) this.setTheme(options.theme);
+        if (options?.enableTimers !== undefined) this.enableTimers(options.enableTimers);
+        if (options?.enableQueue !== undefined) this.enableQueue(options.enableQueue);
     }
 
     /**
@@ -475,6 +479,9 @@ export class Toast {
             placement: placement,
             theme: theme,
             enableTimers: enableTimers ? TOAST_TIMERS.ELAPSED : TOAST_TIMERS.DISABLED,
+            // configure() used to apply every option, so oldConfigure() always turned
+            // the queue back on. Kept that way now that configure() skips missing options.
+            enableQueue: true,
         } as IConfiguration;
 
         this.configure(configuration);

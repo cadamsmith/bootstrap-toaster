@@ -138,35 +138,71 @@ describe("configure", () => {
         expect(toasts[0].querySelector(".timer")).toBeNull();
     });
 
-    // Current behaviour, pinned so a refactor changes it on purpose rather than by accident:
-    // configure() passes every option through, so omitted options are applied as undefined.
-    describe("with options left out (current quirks)", () => {
-        it("logs a max-count error when maxToasts is omitted", () => {
+    describe("with options left out", () => {
+        it("doesn't log an error when maxToasts is omitted", () => {
             const error = vi.spyOn(console, "error").mockImplementation(() => {});
             t.Toast.configure({ placement: t.TOAST_PLACEMENT.BOTTOM_LEFT });
-            expect(error).toHaveBeenCalledWith(
-                "The maximum number of toasts must be greater than 0. Reverting to default.",
-            );
+            expect(error).not.toHaveBeenCalled();
         });
 
-        it("turns header timers off when enableTimers is omitted", () => {
-            vi.spyOn(console, "error").mockImplementation(() => {});
+        it("keeps the max count", () => {
+            t.Toast.setMaxCount(1);
+            t.Toast.configure({ placement: t.TOAST_PLACEMENT.BOTTOM_LEFT });
+            t.Toast.create({ title: "One", message: "" });
+            t.Toast.create({ title: "Two", message: "" });
+            expect(renderedToasts()).toHaveLength(1);
+        });
+
+        it("keeps the header timers", () => {
             t.Toast.configure({ maxToasts: 4 });
             t.Toast.create({ title: "Hi", message: "" });
-            expect(renderedToasts()[0].querySelector(".timer")).toBeNull();
+            expect(renderedToasts()[0].querySelector(".timer")!.textContent).toBe("just now");
         });
 
-        it("clears a theme set earlier when theme is omitted", () => {
+        it("keeps a theme set earlier", () => {
             t.Toast.setTheme(t.TOAST_THEME.DARK);
             t.Toast.configure({ maxToasts: 4 });
             t.Toast.create({ title: "Hi", message: "" });
-            expect(renderedToasts()[0].hasAttribute("style")).toBe(false);
+            expect(renderedToasts()[0].style.backgroundColor).toBe("var(--body-bg-color-dark)");
         });
 
-        it("resets placement to top right when placement is omitted", () => {
+        it("keeps the placement", () => {
             t.Toast.setPlacement(t.TOAST_PLACEMENT.BOTTOM_LEFT);
             t.Toast.configure({ maxToasts: 4 });
-            expect(container().className).toBe("toast-container position-fixed top-0 end-0");
+            expect(container().className).toBe("toast-container position-fixed bottom-0 start-0");
         });
+
+        it("keeps the queue off", () => {
+            t.Toast.enableQueue(false);
+            t.Toast.configure({ maxToasts: 1 });
+            const first = t.Toast.create({ title: "One", message: "" });
+            t.Toast.create({ title: "Two", message: "" });
+            first.hide();
+            expect(renderedToasts()).toHaveLength(0);
+        });
+
+        it("treats options set to undefined as left out", () => {
+            t.Toast.setPlacement(t.TOAST_PLACEMENT.BOTTOM_LEFT);
+            t.Toast.configure({ placement: undefined, theme: undefined });
+            expect(container().className).toBe("toast-container position-fixed bottom-0 start-0");
+        });
+
+        it("does nothing when called with no options", () => {
+            const error = vi.spyOn(console, "error").mockImplementation(() => {});
+            t.Toast.setPlacement(t.TOAST_PLACEMENT.BOTTOM_LEFT);
+            t.Toast.configure();
+            t.Toast.configure({});
+            expect(error).not.toHaveBeenCalled();
+            expect(container().className).toBe("toast-container position-fixed bottom-0 start-0");
+        });
+    });
+
+    it("still applies falsy settings: timers DISABLED and enableQueue false", () => {
+        t.Toast.configure({ maxToasts: 1, enableTimers: t.TOAST_TIMERS.DISABLED, enableQueue: false });
+        const first = t.Toast.create({ title: "One", message: "" });
+        t.Toast.create({ title: "Two", message: "" });
+        expect(renderedToasts()[0].querySelector(".timer")).toBeNull();
+        first.hide();
+        expect(renderedToasts()).toHaveLength(0);
     });
 });
