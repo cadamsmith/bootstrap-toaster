@@ -5,7 +5,7 @@
  * Distributed under MIT License.
  */
 /* src/bootstrap-toaster.css */
-.status-icon {
+#toastContainer .status-icon {
   font-size: 1.1rem;
 }
 #toastContainer {
@@ -42,17 +42,17 @@
   }
 }
 @media (prefers-color-scheme: dark) {
-  .toast,
-  .toast-header {
+  #toastContainer .toast,
+  #toastContainer .toast-header {
     color: var(--text-color-dark);
   }
-  .toast-header .btn-close {
+  #toastContainer .toast-header .btn-close {
     filter: invert(1) grayscale(100%) brightness(200%);
   }
-  .toast {
+  #toastContainer .toast {
     background-color: var(--body-bg-color-dark);
   }
-  .toast-header {
+  #toastContainer .toast-header {
     background-color: var(--header-bg-color-dark);
   }
 }

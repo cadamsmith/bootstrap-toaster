@@ -12,7 +12,7 @@ export default defineConfig({
                 test: {
                     name: "src",
                     include: ["test/**/*.test.ts"],
-                    exclude: ["test/entries.test.ts", "test/real-bootstrap.test.ts"],
+                    exclude: ["test/entries.test.ts", "test/real-bootstrap.test.ts", "test/css.test.ts"],
                     env: { TOASTER_TARGET: "src" },
                 },
             },
@@ -22,7 +22,7 @@ export default defineConfig({
                 test: {
                     name: "bundle",
                     include: ["test/**/*.test.ts"],
-                    exclude: ["test/entries.test.ts", "test/real-bootstrap.test.ts"],
+                    exclude: ["test/entries.test.ts", "test/real-bootstrap.test.ts", "test/css.test.ts"],
                     env: { TOASTER_TARGET: "bundle" },
                 },
             },
@@ -32,13 +32,13 @@ export default defineConfig({
                 test: {
                     name: "bundle-min",
                     include: ["test/**/*.test.ts"],
-                    exclude: ["test/entries.test.ts", "test/real-bootstrap.test.ts"],
+                    exclude: ["test/entries.test.ts", "test/real-bootstrap.test.ts", "test/css.test.ts"],
                     env: { TOASTER_TARGET: "bundle-min" },
                 },
             },
             {
                 extends: true,
-                test: { name: "entries", include: ["test/entries.test.ts", "test/real-bootstrap.test.ts"] },
+                test: { name: "entries", include: ["test/entries.test.ts", "test/real-bootstrap.test.ts", "test/css.test.ts"] },
             },
         ],
     },
