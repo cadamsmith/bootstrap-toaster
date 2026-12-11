@@ -77,7 +77,13 @@ interface IToast {
 }
 
 export interface IToastOptions {
+    /** The toast's heading, as plain text. */
     title: string;
+    /**
+     * The toast's body, inserted as HTML so it can hold links and formatting.
+     * Never put untrusted input here (anything a user typed, for example) without
+     * escaping it: it would be a cross-site scripting risk.
+     */
     message: string;
     status?: TOAST_STATUS;
     timeout?: number;

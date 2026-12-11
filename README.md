@@ -55,6 +55,18 @@ saving.hide();
 - `classes` adds your own classes to the toast: `classes: ["bg-primary", "text-white"]`. An entry can also hold several names separated by spaces.
 - `dismissible: false` leaves out the close button. A toast with no close button and no `timeout` can only be closed with `hide()`.
 
+### Messages are HTML
+`message` is inserted as HTML, so it can hold links and formatting: `message: 'Saved. <a href="/undo">Undo</a>'`. `title` is plain text.
+
+Never put untrusted text in `message` without escaping it first. That includes anything a user typed, or data from a server or URL. Otherwise someone can inject a script into your page (cross-site scripting):
+```js
+// Unsafe: a username like <img src=x onerror=alert(1)> runs as code.
+Toast.create({ title: "Welcome", message: `Hello ${username}` });
+
+// Safe: put the untrusted text in the title, which is never treated as HTML.
+Toast.create({ title: `Hello ${username}`, message: "Welcome back." });
+```
+
 ## Backwards compatibility
 Upgrades shouldn't break existing code: new features are opt-in, and breaking changes wait for a new major version.
 
