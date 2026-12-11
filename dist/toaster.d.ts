@@ -97,9 +97,10 @@ export declare class Toast {
     private static queue;
     /**
      * Shorthand function for quickly setting multiple global toast configurations.
-     * @param {IConfiguration} options Object containing all the desired toast options.
+     * Options left out (or undefined) keep their current setting.
+     * @param {IConfiguration} options Object containing the toast options to change.
      */
-    static configure(options: IConfiguration): void;
+    static configure(options?: IConfiguration): void;
     /**
      * Sets the maximum number of toasts allowed on the page at once.
      * @param {number} maxToasts Maximum number of toasts allowed on the page at once.

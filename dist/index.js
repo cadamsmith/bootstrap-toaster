@@ -65,14 +65,15 @@ function setBootstrapToast(toast) {
 var Toast = class {
   /**
    * Shorthand function for quickly setting multiple global toast configurations.
-   * @param {IConfiguration} options Object containing all the desired toast options.
+   * Options left out (or undefined) keep their current setting.
+   * @param {IConfiguration} options Object containing the toast options to change.
    */
   static configure(options) {
-    this.setMaxCount(options == null ? void 0 : options.maxToasts);
-    this.setPlacement(options == null ? void 0 : options.placement);
-    this.setTheme(options == null ? void 0 : options.theme);
-    this.enableTimers(options == null ? void 0 : options.enableTimers);
-    this.enableQueue(options == null ? void 0 : options.enableQueue);
+    if ((options == null ? void 0 : options.maxToasts) !== void 0) this.setMaxCount(options.maxToasts);
+    if ((options == null ? void 0 : options.placement) !== void 0) this.setPlacement(options.placement);
+    if ((options == null ? void 0 : options.theme) !== void 0) this.setTheme(options.theme);
+    if ((options == null ? void 0 : options.enableTimers) !== void 0) this.enableTimers(options.enableTimers);
+    if ((options == null ? void 0 : options.enableQueue) !== void 0) this.enableQueue(options.enableQueue);
   }
   /**
    * Sets the maximum number of toasts allowed on the page at once.
@@ -339,7 +340,10 @@ var Toast = class {
       maxToasts,
       placement,
       theme,
-      enableTimers: enableTimers ? 1 /* ELAPSED */ : 0 /* DISABLED */
+      enableTimers: enableTimers ? 1 /* ELAPSED */ : 0 /* DISABLED */,
+      // configure() used to apply every option, so oldConfigure() always turned
+      // the queue back on. Kept that way now that configure() skips missing options.
+      enableQueue: true
     };
     this.configure(configuration);
   }

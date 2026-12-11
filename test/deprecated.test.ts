@@ -38,6 +38,20 @@ describe("deprecated API", () => {
         expect(renderedToasts()[0].querySelector(".timer")!.textContent).toBe("just now");
     });
 
+    it("oldConfigure() resets the settings it covers and turns the queue back on, as it always has", () => {
+        t.Toast.setTheme(t.TOAST_THEME.DARK);
+        t.Toast.setPlacement(t.TOAST_PLACEMENT.BOTTOM_LEFT);
+        t.Toast.enableQueue(false);
+        t.Toast.oldConfigure(1);
+        const first = t.Toast.create({ title: "One", message: "" });
+        t.Toast.create({ title: "Two", message: "" });
+
+        expect(container().className).toBe("toast-container position-fixed top-0 end-0");
+        expect(renderedToasts()[0].hasAttribute("style")).toBe(false);
+        first.hide();
+        expect(renderedToasts().map((el) => el.querySelector(".toast-title")!.textContent)).toEqual(["Two"]);
+    });
+
     it.each([
         [true, "just now"],
         [false, undefined],
