@@ -158,6 +158,18 @@ export declare class Toast {
      */
     private static renderTimer;
     /**
+     * Counts down the whole seconds left before Bootstrap hides the toast, rounded up.
+     *
+     * Bootstrap pauses autohide while the pointer is over the toast or focus is inside it,
+     * and when both have left, starts the full delay again. This follows the same events
+     * and rules (see Toast._onInteraction in Bootstrap 5), so the two stay in step: the
+     * countdown holds while paused, then restarts from the full timeout.
+     * @param toastInfo The toast being shown.
+     * @param timer The header element that shows the time left.
+     * @param timeout The toast's delay in milliseconds.
+     */
+    private static runCountdown;
+    /**
      * @deprecated This will be removed in a future version. Migrate to the new configure method.
      *
      * Shorthand function for quickly setting multiple global toast configurations.

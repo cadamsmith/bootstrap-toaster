@@ -433,18 +433,7 @@ export class Toast {
             }
             case TOAST_TIMERS.COUNTDOWN: {
                 if (toastInfo.timeout !== undefined && toastInfo.timeout > 0) {
-                    // Start a timer that updates the text of the time indicator every second
-                    let seconds = toastInfo.timeout / 1000;
-                    timer.innerText = `${seconds}s`;
-                    const countdownTimer: ReturnType<typeof setInterval> = setInterval(() => {
-                        timer.innerText = `${seconds - 1}s`;
-                        seconds--;
-                    }, 1000);
-
-                    // When the toast hides, delete its timer instance
-                    toastInfo.toast.addEventListener("hidden.bs.toast", () => {
-                        clearInterval(countdownTimer);
-                    });
+                    this.runCountdown(toastInfo, timer, toastInfo.timeout);
                     break;
                 }
                 // A countdown needs a timeout: without one, fall through and remove the timer.
@@ -456,6 +445,71 @@ export class Toast {
                 break;
             }
         }
+    }
+
+    /**
+     * Counts down the whole seconds left before Bootstrap hides the toast, rounded up.
+     *
+     * Bootstrap pauses autohide while the pointer is over the toast or focus is inside it,
+     * and when both have left, starts the full delay again. This follows the same events
+     * and rules (see Toast._onInteraction in Bootstrap 5), so the two stay in step: the
+     * countdown holds while paused, then restarts from the full timeout.
+     * @param toastInfo The toast being shown.
+     * @param timer The header element that shows the time left.
+     * @param timeout The toast's delay in milliseconds.
+     */
+    private static runCountdown(toastInfo: IToast, timer: HTMLElement, timeout: number): void {
+        let endsAt = 0;
+        let interval: ReturnType<typeof setInterval> | undefined;
+        let hasMouse = false;
+        let hasKeyboard = false;
+        let stopped = false;
+
+        const show = () => {
+            const seconds = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+            timer.innerText = `${seconds}s`;
+        };
+        const start = () => {
+            endsAt = Date.now() + timeout;
+            show();
+            interval = setInterval(show, 1000);
+        };
+        const pause = () => {
+            clearInterval(interval);
+            interval = undefined;
+        };
+
+        const onInteraction = (event: Event, isInteracting: boolean) => {
+            if (event.type === "mouseover" || event.type === "mouseout") hasMouse = isInteracting;
+            else hasKeyboard = isInteracting;
+
+            if (isInteracting) {
+                pause();
+                return;
+            }
+            // Moving between elements inside the toast isn't leaving it.
+            const next = (event as MouseEvent | FocusEvent).relatedTarget as Node | null;
+            if (next && toastInfo.toast.contains(next)) return;
+            // Don't restart for a toast on its way out: clicking the close button focuses
+            // it, and a focusout after the toast is gone would leave an interval running.
+            if (hasMouse || hasKeyboard || interval !== undefined || stopped || toastInfo.state !== "shown") return;
+            start();
+        };
+
+        for (const type of ["mouseover", "focusin"]) {
+            toastInfo.toast.addEventListener(type, (event) => onInteraction(event, true));
+        }
+        for (const type of ["mouseout", "focusout"]) {
+            toastInfo.toast.addEventListener(type, (event) => onInteraction(event, false));
+        }
+
+        // When the toast hides, delete its timer instance
+        toastInfo.toast.addEventListener("hidden.bs.toast", () => {
+            stopped = true;
+            pause();
+        });
+
+        start();
     }
 
     /**

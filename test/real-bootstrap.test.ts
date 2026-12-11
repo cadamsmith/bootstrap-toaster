@@ -86,3 +86,32 @@ it("survives the close button being clicked twice during the fade, with real Boo
     expect(errors).toEqual([]);
     expect(titles).toEqual(["Second"]);
 });
+
+it("keeps the countdown in step with Bootstrap when the toast is hovered, with real Bootstrap", () => {
+    const { Toast, TOAST_TIMERS } = window as unknown as {
+        Toast: { create(o: object): void; enableTimers(type: number): void };
+        TOAST_TIMERS: { COUNTDOWN: number };
+    };
+    Toast.enableTimers(TOAST_TIMERS.COUNTDOWN);
+    Toast.create({ title: "Hover", message: "me", timeout: 3000 });
+    const toast = document.querySelector<HTMLElement>("#toastContainer .toast")!;
+    const timer = () => toast.querySelector(".timer")!.textContent;
+
+    // The steps from the issue: hover after 0.5 s for 6 s. This used to read -3s.
+    vi.advanceTimersByTime(500);
+    toast.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    vi.advanceTimersByTime(6000);
+    expect(toast.isConnected).toBe(true);
+    expect(timer()).toBe("3s");
+
+    // Leaving restarts Bootstrap's full delay, and the countdown with it. This used to read -4s.
+    toast.dispatchEvent(new MouseEvent("mouseout", { bubbles: true }));
+    vi.advanceTimersByTime(1000);
+    expect(timer()).toBe("2s");
+    vi.advanceTimersByTime(1000);
+    expect(timer()).toBe("1s");
+
+    // Bootstrap hides it when the countdown runs out (plus its fade).
+    vi.advanceTimersByTime(1000 + 1000);
+    expect(document.querySelector("#toastContainer .toast")).toBeNull();
+});
