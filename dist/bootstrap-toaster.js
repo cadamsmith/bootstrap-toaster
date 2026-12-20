@@ -196,7 +196,11 @@
       const toastTitle = toastEl.querySelector(".toast-title");
       toastTitle.innerText = toastOptions.title;
       const toastBody = toastEl.querySelector(".toast-body");
-      toastBody.innerHTML = toastOptions.message;
+      if (toastOptions.html === false) {
+        toastBody.textContent = toastOptions.message;
+      } else {
+        toastBody.innerHTML = toastOptions.message;
+      }
       if (toastOptions.classes) {
         toastEl.classList.add(...splitClasses(toastOptions.classes));
       }
