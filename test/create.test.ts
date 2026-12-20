@@ -162,3 +162,27 @@ describe("classes from JavaScript callers", () => {
         expect(only().classList).toContain("null");
     });
 });
+
+describe("html", () => {
+    const markup = 'Welcome <b>ann</b> & <img src=x onerror="x">';
+
+    it.each([undefined, true])("inserts the message as HTML when %s", (html) => {
+        t.Toast.create({ title: "Hi", message: "Hello <em>world</em>", html });
+        const body = only().querySelector(".toast-body")!;
+        expect(body.querySelector("em")!.textContent).toBe("world");
+    });
+
+    it("inserts the message as plain text when false", () => {
+        t.Toast.create({ title: "Hi", message: markup, html: false });
+        const body = only().querySelector(".toast-body")!;
+        expect(body.querySelector("b")).toBeNull();
+        expect(body.querySelector("img")).toBeNull();
+        expect(body.textContent).toBe(markup);
+    });
+
+    it("leaves the next toast's message as HTML", () => {
+        t.Toast.create({ title: "One", message: markup, html: false });
+        t.Toast.create({ title: "Two", message: "Hello <em>world</em>" });
+        expect(renderedToasts()[1].querySelector(".toast-body em")).not.toBeNull();
+    });
+});

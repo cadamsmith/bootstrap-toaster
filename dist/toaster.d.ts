@@ -60,6 +60,12 @@ export interface IToastOptions {
      * no timeout can only be closed from code, through the handle create() returns.
      */
     dismissible?: boolean;
+    /**
+     * Whether `message` is inserted as HTML. Defaults to true, so HTML in the message
+     * (links, emphasis) is rendered. With false, `message` is inserted as plain text:
+     * tags and entities show as written, so text that came from a user is safe to pass.
+     */
+    html?: boolean;
 }
 /** Returned by Toast.create() to work with the toast after creating it. */
 export interface IToastHandle {
